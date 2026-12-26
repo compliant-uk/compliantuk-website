@@ -114,7 +114,7 @@ export async function generateComplianceCertificate({
   y = drawDetailRow('Landlord / Agent Name', landlordName || 'Not provided', y);
   y = drawDetailRow('Property Address',       propertyAddress,               y);
   y = drawDetailRow('Tenant Name',            tenantName || 'Not provided',  y);
-  y = drawDetailRow('Compliance Package',     plan === 'bundle' ? 'Complete Bundle (£89) — Information Sheet + Updated Tenancy Agreement' : 'Starter (£49) — Information Sheet + Proof of Service', y);
+  y = drawDetailRow('Compliance Package',     plan === 'bundle' ? 'Complete Bundle (£89) — Information Sheet + Updated Tenancy Agreement' : 'Starter (£29) — Information Sheet + Proof of Service', y);
   y = drawDetailRow('Date of Issue',          issuedDate,                    y);
   y = drawDetailRow('Payment Reference',      paymentReference || ref,       y);
   y = drawDetailRow('Certificate Reference',  ref,                           y);
