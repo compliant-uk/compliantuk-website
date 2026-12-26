@@ -3,7 +3,9 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/pricing", "destination": "/#pricing", "permanent": true },
-    { "source": "/faq", "destination": "/#faq", "permanent": true }
+    { "source": "/faq", "destination": "/#faq", "permanent": true },
+    { "source": "/agents-guide", "destination": "/agents", "permanent": true },
+    { "source": "/checkout-success", "destination": "/success", "permanent": true }
   ],
   "functions": {
     "api/create-checkout.js": {
