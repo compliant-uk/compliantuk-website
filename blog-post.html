@@ -213,57 +213,128 @@ footer{border-top:1px solid var(--border);padding:32px 5%;background:var(--bg)}
 // Post content database
 // postContent loaded from posts-data.js
 // Default content for unrecognised slugs
-var defaultPost = {
-  title: 'Complete Landlord Compliance Guide 2026',
-  cat: 'Guide', catClass: 'guide',
-  date: '2 Apr 2026', read: '8 min read',
-  intro: 'Everything private landlords in England need to know about compliance in 2026, covering the Renters Rights Act 2025, Section 21 abolition, Information Sheet requirements, and more.',
-  tags: ['landlord compliance', 'renters rights act', '2026', 'information sheet'],
-  toc: ['What landlords must do now', 'Information Sheet requirements', 'Section 21 abolition', 'Section 8 possession', 'Awaab\'s Law', 'PRS Database'],
-  body: '<div class="key-points"><div class="kp-title">This article is being written</div><ul class="kp-list"><li><span class="kp-dot"></span>Full guide coming shortly — subscribe to alerts to be notified</li><li><span class="kp-dot"></span>In the meantime, visit our <a href="/blog">blog</a> for all available guides</li></ul></div><h2>Stay compliant</h2><p>While we finish writing this guide, you can get compliant today with our automated Information Sheet delivery service. From £49 per property, we handle everything.</p>'
-};
-
 // Load post from URL params
 var slug = new URLSearchParams(window.location.search).get('slug') || '';
-var post = postContent[slug] || defaultPost;
 
-// Set content
-document.getElementById('meta-title').textContent = post.title + ' | CompliantUK';
-document.getElementById('meta-desc').setAttribute('content', post.metaDesc || post.intro);
-document.getElementById('meta-canonical').setAttribute('href', 'https://www.compliantuk.co.uk/blog-post?slug=' + slug);
-document.getElementById('breadcrumb-title').textContent = post.cat;
-document.getElementById('article-cat').textContent = post.cat;
-document.getElementById('article-cat').className = 'article-cat ' + post.catClass;
-document.getElementById('article-date').textContent = post.date;
-document.getElementById('article-read').textContent = post.read;
-document.getElementById('article-h1').textContent = post.title;
-	document.getElementById('article-intro').textContent = post.intro || post.metaDesc || "";
-document.getElementById('article-tags').innerHTML = post.tags.map(function(t){ return '<span class="article-tag">' + t + '</span>'; }).join('');
-document.getElementById('article-body').innerHTML = post.body;
-document.getElementById('toc-list').innerHTML = post.toc.map(function(t){ return '<li><a href="#">' + t + '</a></li>'; }).join('');
+// 404 handling: unknown or missing slug renders an honest not-found page
+var post = (slug && Object.prototype.hasOwnProperty.call(postContent, slug)) ? postContent[slug] : null;
 
-// Article schema
-document.getElementById('article-schema').textContent = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": post.title,
-  "description": post.intro,
-  "author": {"@type": "Organization", "name": "CompliantUK"},
-  "publisher": {"@type": "Organization", "name": "CompliantUK", "url": "https://www.compliantuk.co.uk"},
-  "datePublished": post.date,
-  "keywords": post.tags.join(', ')
-});
+if (!post) {
+  document.getElementById('meta-title').textContent = 'Article not found | CompliantUK';
+  var nd = document.getElementById('meta-desc');
+  if (nd) nd.setAttribute('content', 'This guide could not be found. Browse all landlord compliance guides on CompliantUK.');
+  var cn = document.getElementById('meta-canonical');
+  if (cn) cn.setAttribute('href', 'https://www.compliantuk.co.uk/blog');
+  // Remove indexing signal — this is a not-found state, not content
+  var mi = document.createElement('meta');
+  mi.setAttribute('name', 'robots'); mi.setAttribute('content', 'noindex, nofollow');
+  document.head.appendChild(mi);
+  var hi = document.getElementById('article-h1');
+  if (hi) hi.textContent = 'Guide not found';
+  var ai = document.getElementById('article-intro');
+  if (ai) ai.textContent = 'We could not find that guide. It may have moved, or the link may be out of date. Browse all our landlord compliance guides instead.';
+  var ab = document.getElementById('article-body');
+  if (ab) ab.innerHTML = '<div class="key-points"><div class="kp-title">Page not found</div><ul class="kp-list"><li><span class="kp-dot"></span>Please check the link or browse the <a href="/blog">full library of guides</a></li><li><span class="kp-dot"></span>Try the <a href="/blog">landlord compliance blog</a> for all available articles</li></ul></div>';
+  var at = document.getElementById('article-tags');
+  if (at) at.innerHTML = '';
+  var tl = document.getElementById('toc-list');
+  if (tl) tl.innerHTML = '';
+  var ac = document.getElementById('article-cat');
+  if (ac) ac.style.display = 'none';
+  var ad = document.getElementById('article-date'); if (ad) ad.textContent = '';
+  var ar = document.getElementById('article-read'); if (ar) ar.textContent = '';
+  var ach = document.getElementById('article-schema'); if (ach) ach.textContent = '';
+} else {
+  // Set content
+  var desc = post.metaDesc || post.intro || '';
+  var seoTitle = post.seoTitle || post.title;
+  document.getElementById('meta-title').textContent = seoTitle + ' | CompliantUK';
+  document.getElementById('meta-desc').setAttribute('content', desc);
+  document.getElementById('meta-canonical').setAttribute('href', 'https://www.compliantuk.co.uk/blog-post?slug=' + slug);
+  // Open Graph / Twitter — keep social cards accurate per article
+  function setMeta(selector, attr, val) {
+    var el = document.querySelector(selector);
+    if (el) el.setAttribute(attr, val);
+  }
+  setMeta('meta[property="og:title"]', 'content', seoTitle + ' | CompliantUK');
+  setMeta('meta[property="og:description"]', 'content', desc);
+  setMeta('meta[property="og:url"]', 'content', 'https://www.compliantuk.co.uk/blog-post?slug=' + slug);
+  setMeta('meta[name="twitter:title"]', 'content', seoTitle + ' | CompliantUK');
+  setMeta('meta[name="twitter:description"]', 'content', desc);
+  if (post.img) {
+    setMeta('meta[property="og:image"]', 'content', post.img);
+    setMeta('meta[property="og:image:alt"]', 'content', post.title);
+    setMeta('meta[name="twitter:image"]', 'content', post.img);
+  }
+  document.getElementById('breadcrumb-title').textContent = post.cat;
+  document.getElementById('article-cat').textContent = post.cat;
+  document.getElementById('article-cat').className = 'article-cat ' + post.catClass;
+  document.getElementById('article-date').textContent = post.date;
+  document.getElementById('article-read').textContent = post.read;
+  document.getElementById('article-h1').textContent = post.title;
+  document.getElementById('article-intro').textContent = post.intro || desc || '';
+  document.getElementById('article-tags').innerHTML = post.tags.map(function(t){ return '<span class="article-tag">' + t + '</span>'; }).join('');
+  document.getElementById('article-body').innerHTML = post.body;
 
-// Related
-var related = [
-  {title: 'Information Sheet Guide', slug: 'official-renters-rights-act-information-sheet-landlord-guide', icon: '📋'},
-  {title: 'Section 21 Abolished', slug: 'section-21-abolished-section-8-landlord-guide-2026', icon: '⚠️'},
-  {title: 'Proof of Delivery Guide', slug: 'landlord-information-sheet-proof-of-delivery-guide', icon: '🛡️'},
-  {title: 'Compliance Checklist 2026', slug: 'complete-landlord-compliance-checklist-2026', icon: '✅'},
-];
-document.getElementById('related-sidebar').innerHTML = related.filter(function(r){ return r.slug !== slug; }).slice(0,3).map(function(r){
-  return '<div style="padding:9px 0;border-bottom:1px solid var(--border)"><a href="/blog-post?slug=' + r.slug + '" style="font-size:13px;font-weight:600;color:var(--text);text-decoration:none;display:flex;gap:8px;align-items:flex-start;transition:color 0.15s" onmouseover="this.style.color=\'var(--blue2)\'" onmouseout="this.style.color=\'var(--text)\'"><span>' + r.icon + '</span><span>' + r.title + '</span></a></div>';
-}).join('');
+  // TOC: link to actual h2 ids injected into the body
+  var headings = document.getElementById('article-body').querySelectorAll('h2, h3');
+  var tocHtml = '';
+  for (var h = 0; h < headings.length; h++) {
+    var htxt = headings[h].textContent;
+    var hid = 'sec-' + h;
+    headings[h].setAttribute('id', hid);
+    tocHtml += '<li><a href="#' + hid + '">' + htxt + '</a></li>';
+  }
+  document.getElementById('toc-list').innerHTML = tocHtml || post.toc.map(function(t){ return '<li><a href="#">' + t + '</a></li>'; }).join('');
+
+  // Article schema — richer, article-specific
+  var schema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": post.title,
+    "description": desc,
+    "author": {"@type": "Organization", "name": "CompliantUK"},
+    "publisher": {"@type": "Organization", "name": "CompliantUK", "url": "https://www.compliantuk.co.uk"},
+    "datePublished": post.date,
+    "keywords": post.tags.join(', '),
+    "articleSection": post.cat,
+    "inLanguage": "en-GB",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.compliantuk.co.uk/blog-post?slug=" + slug
+    }
+  };
+  if (post.img) schema["image"] = post.img.indexOf('http') === 0 ? post.img : 'https://www.compliantuk.co.uk' + post.img;
+  document.getElementById('article-schema').textContent = JSON.stringify(schema);
+}
+
+// Related — pick by shared tags/category from the full library, not a hardcoded list
+(function(){
+  var pool = [];
+  var myTags = (post && post.tags) ? post.tags.map(function(t){return t.toLowerCase();}) : [];
+  var myCat = post ? post.catClass : '';
+  Object.keys(postContent).forEach(function(k){
+    if (k === slug) return;
+    var p = postContent[k];
+    var pts = (p.tags || []).map(function(t){return t.toLowerCase();});
+    var shared = pts.reduce(function(n,t){ return n + (myTags.indexOf(t) >= 0 ? 1 : 0); }, 0);
+    var score = shared * 10 + (p.catClass === myCat ? 4 : 0);
+    if (score > 0) pool.push({slug:k, title:p.title, cat:p.catClass, score:score});
+  });
+  pool.sort(function(a,b){ return b.score - a.score; });
+  var icons = {guide:'📄', rra:'📋', s21:'⚠️', hhsrs:'🏠', news:'📰'};
+  var related = pool.slice(0,3).map(function(r){ return {slug:r.slug, title:r.title, icon: icons[r.cat] || '📘'}; });
+  if (!related.length) {
+    related = [
+      {title: 'Information Sheet Guide', slug: 'official-renters-rights-act-information-sheet-landlord-guide', icon: '📋'},
+      {title: 'Section 21 Abolished', slug: 'section-21-abolished-section-8-landlord-guide-2026', icon: '⚠️'},
+      {title: 'Compliance Checklist 2026', slug: 'complete-landlord-compliance-checklist-2026', icon: '✅'}
+    ];
+  }
+  document.getElementById('related-sidebar').innerHTML = related.map(function(r){
+    return '<div style="padding:9px 0;border-bottom:1px solid var(--border)"><a href="/blog-post?slug=' + r.slug + '" style="font-size:13px;font-weight:600;color:var(--text);text-decoration:none;display:flex;gap:8px;align-items:flex-start;transition:color 0.15s" onmouseover="this.style.color=\'var(--blue2)\'" onmouseout="this.style.color=\'var(--text)\'"><span>' + r.icon + '</span><span>' + r.title + '</span></a></div>';
+  }).join('');
+})();
 
 // Countdown
 function tick() {
