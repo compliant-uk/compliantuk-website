@@ -288,6 +288,9 @@ footer{padding:80px max(5%,20px) 40px;background:var(--bg1);border-top:1px solid
 .rs-open{background:rgba(16,185,129,0.12);color:var(--emerald2);border:1px solid rgba(16,185,129,0.25)}
 .rs-past{background:rgba(239,68,68,0.1);color:var(--red2);border:1px solid rgba(239,68,68,0.2)}
 .rt-note{font-size:13.5px;color:var(--text3);margin-top:16px;max-width:760px;line-height:1.7}
+.rt-cue{font-size:14px;color:var(--text2);margin:0 0 14px;max-width:760px;line-height:1.6;font-weight:500}
+.proof-banner{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px;padding:16px 20px;border:1px solid rgba(59,130,246,0.28);border-radius:var(--radius);background:rgba(59,130,246,0.08);font-size:14px;color:var(--text2);line-height:1.6}
+.proof-tag{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(59,130,246,0.18);color:var(--blue2);font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
 .pr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1060px;margin:0 auto}
 .pr{background:var(--bg1);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:30px 26px;display:flex;flex-direction:column;position:relative}
 .pr-feat{border-color:rgba(59,130,246,0.5);box-shadow:0 0 0 1px rgba(59,130,246,0.2),0 24px 64px rgba(0,0,0,0.4)}
@@ -381,12 +384,14 @@ footer{padding:80px max(5%,20px) 40px;background:var(--bg1);border-top:1px solid
 <div class="sc"><div class="str"><span class="sn2">03</span><span class="sbdg auto">Automatic</span></div><div class="siw">📋</div><div class="stit">Gap check &amp; data sheet</div><div class="sdesc">We flag anything missing, expired or expiring soon, and produce a data sheet in the same order as the government service — so you can copy each answer straight in.</div></div>
 <div class="sc"><div class="str"><span class="sn2">04</span><span class="sbdg auto">Automatic</span></div><div class="siw">⏱️</div><div class="stit">28-day tracking &amp; alerts</div><div class="sdesc">Add your landlord and property numbers (L-XXXX-XXXX / P-XXXX-XXXX). We track your 28-day completion window and remind you before any certificate expires.</div></div>
 </div>
+<div class="proof-banner"><span class="proof-tag">Already delivered</span> We ran the 31 May Information Sheet rollout automatically — the rental property register is next.</div>
 </div></section>
 
 <section class="sec" style="background:var(--bg)" id="regions"><div class="sec-in">
 <div class="ey">Regional rollout</div>
 <h2>When does <span class="sr">your region</span> open?</h2>
 <p class="sp">Registration is rolling out region by region. You can register early, but every let property must be registered before its region's deadline.</p>
+<p class="rt-cue">Find your region in the table below — deadlines are staggered, so yours may be later than the West Midlands.</p>
 <div class="rt-wrap"><table class="rt"><thead><tr><th>Region</th><th>Opens</th><th>Deadline (before midnight)</th><th>Status</th></tr></thead><tbody id="rt-body"></tbody></table></div>
 <p class="rt-note">Properties in more than one region? You can register them all at once, as long as none is registered after its region's deadline. All your properties then share one renewal date — which we track for you.</p>
 </div></section>
