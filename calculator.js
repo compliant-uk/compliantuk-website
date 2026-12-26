@@ -4,13 +4,14 @@
 // Base price includes up to four tenants per property; tenant 5+ is charged
 // at the tier-specific extra tenant rate.
 
+// Portfolio ladder: three tiers, one-off, from £19/property, plus a flat
+// £1.50 per-property handling charge applied to every portfolio order.
+export const HANDLING_PER_PROPERTY = 1.5;
+
 export const PRICING_TIERS = {
-  starter: { name: 'Starter', price: 49, extraTenant: 8, min: 1, max: 1, includedTenants: 4 },
-  bronze: { name: 'Bronze', price: 44, extraTenant: 8, min: 2, max: 10, includedTenants: 4 },
-  silver: { name: 'Silver', price: 39, extraTenant: 7, min: 11, max: 25, includedTenants: 4 },
-  gold: { name: 'Gold', price: 29, extraTenant: 6, min: 26, max: 50, includedTenants: 4 },
-  platinum: { name: 'Platinum', price: 24, extraTenant: 5, min: 51, max: 100, includedTenants: 4 },
-  agency: { name: 'Agency/Batch', price: 19, extraTenant: 5, min: 101, max: 1000, includedTenants: 4 },
+  agent: { name: 'Agent', price: 19, extraTenant: 0, min: 2, max: 25, includedTenants: 4 },
+  portfolio: { name: 'Portfolio', price: 17.5, extraTenant: 0, min: 26, max: 100, includedTenants: 4 },
+  agency: { name: 'Agency', price: 16, extraTenant: 0, min: 101, max: 1000, includedTenants: 4 },
 };
 
 export function selectTier(propertyCount) {
@@ -31,7 +32,7 @@ export function calculatePrice(propertyCount = 1, extraTenants = 0, tierKey = nu
 
   if (!tier) return { error: 'Invalid number of properties' };
 
-  const baseCost = tier.price * numericPropertyCount;
+  const baseCost = (tier.price + HANDLING_PER_PROPERTY) * numericPropertyCount;
   const extraCost = tier.extraTenant * numericExtraTenants;
   const subtotal = baseCost + extraCost;
 

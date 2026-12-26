@@ -149,7 +149,7 @@ footer{background:var(--bg1);border-top:1px solid var(--border);padding:28px max
 <div class="hero">
   <div class="hero-mesh"><div class="blob b1"></div><div class="blob b2"></div></div>
   <div class="hero-in">
-    <div class="plan-pill" id="plan-pill">⭐ Bronze Plan — £44/property</div>
+    <div class="plan-pill" id="plan-pill">⭐ Agent Plan — £19 + £1.5 handling per property</div>
     <h1>Upload your portfolio &amp;<br><span class="sr">make payment.</span></h1>
     <p class="hero-sub">Upload your property and tenant data via Excel or CSV, review your order, then pay securely. We'll handle every email, certificate, and proof of service automatically.</p>
   </div>
@@ -235,9 +235,9 @@ footer{background:var(--bg1);border-top:1px solid var(--border);padding:28px max
 
     <div class="order-summary">
       <div class="os-head">Order summary</div>
-      <div class="os-row"><span class="os-lbl">Plan</span><span class="os-val" id="os-plan">Bronze (2–10 properties)</span></div>
+      <div class="os-row"><span class="os-lbl">Plan</span><span class="os-val" id="os-plan">Agent (2–25 properties)</span></div>
       <div class="os-row"><span class="os-lbl">Properties</span><span class="os-val" id="os-count">0</span></div>
-      <div class="os-row"><span class="os-lbl">Price per property</span><span class="os-val" id="os-ppp">£44</span></div>
+      <div class="os-row"><span class="os-lbl">Price per property</span><span class="os-val" id="os-ppp">£19</span></div>
       <div class="os-row" id="os-extra-row" style="display:none"><span class="os-lbl">Extra tenants</span><span class="os-val" id="os-extra">£0</span></div>
       <div class="os-row"><span class="os-lbl">Total to pay</span><span class="os-val" id="os-total">£0</span></div>
     </div>
@@ -277,17 +277,16 @@ footer{background:var(--bg1);border-top:1px solid var(--border);padding:28px max
 <script src="/assets/vendor/xlsx.full.min.js"></script>
 <script>
 // ── Plan config ──────────────────────────────────────────────────────────────
+const HANDLING = 1.5;
 const PLANS = {
-  bronze:   { name:'Bronze',   price:44, extra:8,  range:'2–10 properties' },
-  silver:   { name:'Silver',   price:39, extra:7,  range:'11–25 properties' },
-  gold:     { name:'Gold',     price:29, extra:6,  range:'26–50 properties' },
-  platinum: { name:'Platinum', price:24, extra:5,  range:'51–100 properties' },
-  agency:   { name:'Agency',   price:19, extra:5,  range:'101+ properties' },
+  agent:     { name:'Agent',     price:19,   range:'2–25 properties' },
+  portfolio: { name:'Portfolio', price:17.5, range:'26–100 properties' },
+  agency:    { name:'Agency',    price:16,   range:'101+ properties' },
 };
 const params  = new URLSearchParams(location.search);
-const planKey = (params.get('plan') || 'bronze').toLowerCase();
-const plan    = PLANS[planKey] || PLANS.bronze;
-document.getElementById('plan-pill').textContent = `⭐ ${plan.name} Plan — £${plan.price}/property`;
+const planKey = (params.get('plan') || 'agent').toLowerCase();
+const plan    = PLANS[planKey] || PLANS.agent;
+document.getElementById('plan-pill').textContent = `⭐ ${plan.name} Plan — £${plan.price} + £${HANDLING} handling per property`;
 document.getElementById('os-plan').textContent   = `${plan.name} (${plan.range})`;
 document.getElementById('os-ppp').textContent    = `£${plan.price}`;
 
@@ -413,8 +412,8 @@ function renderProcessingReport() {
 function updateOrderSummary() {
   const count = parsedData ? parsedData.length : 0;
   document.getElementById('os-count').textContent = count;
-  const total = count * plan.price;
-  document.getElementById('os-total').textContent = `£${total.toLocaleString()}`;
+  const total = count * (plan.price + HANDLING);
+  document.getElementById('os-total').textContent = `£${total.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
 }
 
 async function handlePay() {
@@ -429,7 +428,7 @@ async function handlePay() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         plan: planKey,
-        total: parsedData.length * plan.price,
+        total: parsedData.length * (plan.price + HANDLING),
         properties: parsedData,
         submittedBy: {
           first: document.getElementById('s1-first').value,
@@ -437,7 +436,7 @@ async function handlePay() {
           email: document.getElementById('s1-email').value
         },
         pricePerProperty: plan.price,
-        extraTenantCost: plan.extra
+        handlingPerProperty: HANDLING
       })
     });
     const data = await res.json();
