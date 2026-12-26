@@ -1,6 +1,10 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/pricing", "destination": "/#pricing", "permanent": true },
+    { "source": "/faq", "destination": "/#faq", "permanent": true }
+  ],
   "functions": {
     "api/create-checkout.js": {
       "memory": 256,
